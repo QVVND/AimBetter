@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ColorMatchClicking</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;700&display=swap" rel="stylesheet">
+<style>
+    body{
+        font-family: 'Rajdhani', sans-serif;
+        background-color: #E3F2FD;
+        margin: 0;
+        padding: 0;
+        background: linear-gradient(to bottom right, #E3F2FD 0%, #BBDEFB );
+        text-align: center;
+        overflow-x: hidden;
+        overflow-y: hidden;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+    h1{
+        color: #1B263B;
+        margin-top: 50px;
+    }
+    h2{
+        color: #1B263B;
+        margin-top: 20px;
+    }
+    #circle {
+        position: absolute;
+        width: 50px;
+        height: 50px;
+        background-color: red;
+        border-radius: 50%;
+        cursor: pointer;
+    }
+</style>
+</head>
+<body>
+    <h1>
+        Indentify and click the target of the indicated color in 30 seconds
+    </h1>
+    <h2 id="score"> Score: 0</h2>
+    <h2 id="timer"> Time left: 30s</h2>
+    <h2 id="color"> Target color:</h2>
+    <div id="circle"></div>
+    <div id="distraction1"></div>
+    <div id="distraction2"></div>
+    <div id="distraction3"></div>
+</body>
+</html>
+<script>
+    const circle =document.getElementById('circle');
+    const scoreDisplay= document.getElementById('score');
+    const timerDisplay= document.getElementById('timer');
+    const distraction1= document.getElementById('distraction1');
+    const distraction2= document.getElementById('distraction2');
+    const distraction3= document.getElementById('distraction3');
+    let score=0;
+    let gametime=30;
+    let gameActive=false;
+    let timerInterval;
+    let currentTargetColor;
+    function moveCircle() {
+        const x=Math.random() * (window.innerWidth-60);
+        const y=Math.random() * (window.innerHeight-60);
+        circle.style.left= x+'px';
+        circle.style.top=y+'px';
+        circle.style.display='block'
+        changeColor();
+        distraction(distraction1);
+        distraction(distraction2);
+        distraction(distraction3);
+        distractionClicked(distraction1);
+        distractionClicked(distraction2);
+        distractionClicked(distraction3);
+    }
+    //change the circle color
+    function changeColor() {
+        const colors = ['red', 'blue', 'green', 'yellow', 'purple', 'orange', 'pink','black'];
+        const randomIndex = Math.floor(Math.random() * colors.length);
+        circle.style.backgroundColor= colors[randomIndex];
+        currentTargetColor = colors[randomIndex];
+        document.getElementById('color').textContent = "Target color: "+currentTargetColor;
+    }
+    //create distraction circle
+    function distraction(div) {
+        const x=Math.random()*(window.innerWidth-60);
+        const y=Math.random()*(window.innerHeight-60);
+        div.style.position='absolute';
+        div.style.width='50px';
+        div.style.height='50px';
+        div.style.borderRadius='50%';
+
+        const colors=['red','blue','green','yellow','purple','orange','pink','black'];
+        let randomIndex= Math.floor(Math.random()* colors.length);
+        let chosenColor = colors[randomIndex];
+
+        while (chosenColor==currentTargetColor) {
+        randomIndex=Math.floor(Math.random() * colors.length);
+        chosenColor=colors[randomIndex];
+        }
+        
+        div.style.backgroundColor = chosenColor;
+        div.style.left=x+'px';
+        div.style.top=y+'px';
+    }
+    //when the circle is cliked
+    circle.addEventListener('click', () => {
+        if(!gameActive) return;
+        if(circle.style.backgroundColor==currentTargetColor){
+        score++;
+        scoreDisplay.textContent= `Score: ` + score;
+        }
+        else {
+        score--;
+        scoreDisplay.textContent= `Score: `+ score;
+        }
+        moveCircle();
+    }
+    );
+    //when the distracion is clicked
+    function distractionClicked(div) {
+        div.addEventListener('click', () => {
+            if(!gameActive) return;
+            score--;
+            scoreDisplay.textContent=`Score: `+score;
+            distraction(div);
+        } 
+    )
+    }
+    //start game
+    function startGame() {
+        score=0;
+        gametime=30;
+        gameActive=true;
+        scoreDisplay.textContent= 'Score: 0';
+        timerDisplay.textContent='Time left: 30s';
+        moveCircle();
+        timerInterval=setInterval(() => {
+            gametime--;
+            timerDisplay.textContent='Time left: '+ gametime +'s';
+            if(gametime <=0) {
+                endGame();
+            }
+        }, 1000);
+    }
+    //end game
+    function endGame() {
+        gameActive= false;
+        clearInterval(timerInterval);
+        const result = {
+        score: score,
+        dateTime: new Date().toLocaleString()
+    };
+        let history= JSON.parse(localStorage.getItem("Color Match Clicking")) || [];
+        history.push(result);
+        localStorage.setItem("Color Match Clicking", JSON.stringify(history));
+        circle.style.display='none';
+        
+        alert('Game Over! Your final score is: ' + score + '.');
+        window.location.href= 'main.html';
+    }
+    alert('Click OK to start the game!');
+    startGame();
+</script>

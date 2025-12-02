@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MovingTargetChallenge</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<style>
+    body{
+        font-family: 'Rajdhani', sans-serif;
+        background-color: #E3F2FD;
+        margin: 0;
+        padding: 0;
+        background: linear-gradient(to bottom right, #E3F2FD 0%, #BBDEFB );
+        text-align: center;
+        overflow-x: hidden;
+        overflow-y: hidden;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+    h1{
+        color: #1B263B;
+        margin-top: 50px;
+    }
+    h2{
+        color: #1B263B;
+        margin-top: 20px;
+    }
+    #circle {
+        position: absolute;
+        width: 50px;
+        height: 50px;
+        background-color: red;
+        border-radius: 50%;
+        cursor: pointer;
+    }
+</style>
+<body>
+    <h1>Click the moving target</h1>
+    <h2 id="score"> Score: 0</h2>
+    <h2 id="timer">Time left: 30s</h2>
+    <div id="circle"></div>
+</body>
+</html>
+<script>
+    const circle = document.getElementById('circle');
+    const scoreDisplay=document.getElementById('score');
+    const timerDisplay=document.getElementById('timer');
+    let score=0;
+    let gametime=30;
+    let timerInterval;
+    let gameActive=false;
+    let idleTimeout;
+    function resetTime() {
+        clearTimeout(idleTimeout);
+        let delay=Math.max(500, 2000-score*100);
+        idleTimeout = setTimeout(() => {
+        if (gameActive) {
+            moveCircle();
+            resetTime();
+        }
+        }, delay)
+    }
+    function moveCircle() {
+        const x=Math.random()*(window.innerWidth-60);
+        const y=Math.random()*(window.innerHeight-60);
+        circle.style.left=x+'px';
+        circle.style.top=y+'px';
+    }
+    //when the circle is clicked
+    circle.addEventListener('click', () => {
+        if(!gameActive) return;
+        score++;
+        scoreDisplay.textContent=`Score: `+score;
+        moveCircle();
+        resetTime();
+    })
+    //start game
+    function startGame() {
+        score=0;
+        gametime=30;
+        gameActive=true;
+        scoreDisplay.textContent= 'Score: 0';
+        timerDisplay.textContent= 'Time left:30s';
+        moveCircle();
+        resetTime();
+        timerInterval=setInterval(() => {
+            gametime--;
+            timerDisplay.textContent='Time left: '+gametime+'s';
+            if(gametime<=0) {
+                endGame();
+            }
+        }, 1000)
+        }
+        //end game
+        function endGame() {
+            gameActive=false;
+            clearInterval(timerInterval);
+            clearTimeout(timerInterval);
+            
+            const result = {
+            score: score,
+            dateTime: new Date().toLocaleString()
+            };
+            let history= JSON.parse(localStorage.getItem("Moving Target Challenge")) || [];
+            history.push(result);
+            localStorage.setItem("Moving Target Challenge", JSON.stringify(history));
+            
+            alert('Game Over! Your final score is: '+score+'.')
+            window.location.href='main.html';
+        }
+        alert('Click OK to start the game!');
+        startGame();
+</script>
